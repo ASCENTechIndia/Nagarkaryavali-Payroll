@@ -1110,7 +1110,7 @@ const OfficeDetailsTab = ({
           </div>
         )}
         
-        {/* <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
           <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
             <Label text="Bill No." />
             <span>:</span>
@@ -1120,7 +1120,7 @@ const OfficeDetailsTab = ({
             onChange={(e) => setFieldValue("billNo", e.target.value)}
             className="w-full h-9"
           />
-        </div> */}
+        </div>
       </div>
 
       <div className="space-y-2 pt-4 border-t">

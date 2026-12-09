@@ -38,7 +38,8 @@ const FrmBankRecovery = () => {
   const [isPageLoading, setIsPageLoading] = useState(true);
   const rowsPerPage = 10;
 
-  const DEFAULT_CORPORATION_ID = "870";
+  // const DEFAULT_CORPORATION_ID = "870";
+
 
   const tableHeaders = [
     "Sr. No", 
@@ -439,7 +440,7 @@ const FrmBankRecovery = () => {
   };
 
   const initialValues = {
-    corporation: DEFAULT_CORPORATION_ID,
+    corporation: "",
     department: "",
     subDepartment: "",
     employee: "",
