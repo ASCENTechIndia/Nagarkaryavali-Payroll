@@ -12,7 +12,6 @@ const getDepartmentListRepo = async (ulbId) => {
         deptname 
       FROM aopr_deptmst_def 
       WHERE ulbid = :ulbId
-      ORDER BY deptname
     `;
     const result = await executeQuery(query, { ulbId });
     return result.rows;

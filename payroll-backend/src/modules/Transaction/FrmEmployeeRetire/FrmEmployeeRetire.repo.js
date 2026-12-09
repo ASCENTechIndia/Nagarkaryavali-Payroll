@@ -21,7 +21,6 @@ async function getDepartmentRepo({ ulbid }) {
         SELECT deptname, deptid 
         FROM vw_deptconfig 
         WHERE ulbid = :ulbid
-        ORDER BY deptname
     `;
     
     const binds = { ulbid };

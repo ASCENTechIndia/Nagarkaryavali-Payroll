@@ -30,7 +30,6 @@ const getDepartmentList = async (ulbId) => {
             deptname AS label
         FROM vw_deptconfig_new
         WHERE ulbid = :ulbId
-        ORDER BY deptname
     `;
 
   return await executeQuery(query, { ulbId });

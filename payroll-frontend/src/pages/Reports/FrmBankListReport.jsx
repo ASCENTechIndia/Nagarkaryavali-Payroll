@@ -173,30 +173,52 @@ const FrmBankListReport = () => {
   //   }
   // };
 
-  const getSubDepartmentList = async (deptid) => {
-    try {
-      const res = await axios.post(
-        `${BASE_URL}/api/FrmIncreamentPramotionMst/sub-department-list`,
-        { deptid: Number(deptid) },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
+const getSubDepartmentList = async (deptid) => {
+  try {
+    const payload = {
+      deptid: Number(deptid),
+    };
 
-      console.log("Sub Department API Response:", res.data);
+    console.log("Sub Department Request:", payload);
 
-      const rows = res.data?.data?.data || [];
+    const res = await axios.post(
+      `${BASE_URL}/api/FrmIncreamentPramotionMst/sub-department-list`,
+      payload,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
 
-      setSubDepartmentList(rows);
-    } catch (error) {
-      console.error("Sub Department API Error:", error);
-      setSubDepartmentList([]);
+    console.log("Sub Department API Response:", res.data);
 
-      Swal.fire({
-        text: error?.response?.data?.message || error?.response?.data?.error || error?.message || "Unable to load Sub Department list.",
-      });
-    }
-  };
+    const result = res.data?.data ?? res.data;
+
+    const rows = Array.isArray(result)
+      ? result
+      : Array.isArray(result?.data)
+        ? result.data
+        : Array.isArray(result?.rows)
+          ? result.rows
+          : Array.isArray(result?.data?.rows)
+            ? result.data.rows
+            : [];
+
+    console.log("Sub Department List:", rows);
+
+    setSubDepartmentList(rows);
+  } catch (error) {
+    console.error("Sub Department API Error:", error);
+    setSubDepartmentList([]);
+
+    Swal.fire({
+      text:
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        error?.message ||
+        "Unable to load Sub Department list.",
+    });
+  }
+};
 
   const getBillList = async (deptid) => {
     try {

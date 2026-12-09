@@ -17,7 +17,7 @@ const OfficeDetailsTab = ({
   values, setFieldValue, ulbId, employeeData, mode,
   bankList, branchList, gradeList, deptList, subDeptList,
   designationList, payScaleList, categoryList, zoneList,
-  religionList, casteList, subCasteList, casteCatList,
+  religionList, casteList, subCasteList, casteCatList, setSubCasteList, 
   festivalAdvanceList, recruitmentTypeList,
   karyaratVibhagList, karyaratZoneList,
   fetchSubDepartments, fetchBranches, fetchCastes, fetchSubCastes,
@@ -146,7 +146,7 @@ const OfficeDetailsTab = ({
   }, [employeeData, mode, setFieldValue, fetchBranches, fetchCastes, fetchSubCastes, fetchSubDepartments]);
 
   useEffect(() => {
-    if (Number(ulbId) === 4 && casteList.length === 0) {
+    if  ((Number(ulbId) === 4 || Number(ulbId) === 930) && casteList.length === 0 ) {
       fetchCastes("");
     }
   }, [ulbId, casteList.length, fetchCastes]);
@@ -715,11 +715,15 @@ const OfficeDetailsTab = ({
           </div>
           <Select 
             value={values.caste} 
-            onValueChange={async (val) => {
-              setFieldValue("caste", val);
-              setFieldValue("subCaste", "");
-              await fetchSubCastes(val);
-            }}
+           onValueChange={async (val) => {
+  setFieldValue("caste", val);
+  setFieldValue("subCaste", "");
+  setSubCasteList([]);
+
+  if (val) {
+    await fetchSubCastes(val);
+  }
+}}
           >
             <SelectTrigger className="w-full h-9">
               <SelectValue placeholder="Select Caste" />
