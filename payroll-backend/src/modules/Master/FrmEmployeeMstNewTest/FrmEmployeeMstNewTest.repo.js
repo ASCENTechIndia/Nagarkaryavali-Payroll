@@ -36,6 +36,38 @@ async function getEmployeeBankRepo({ empid, ulbid }) {
     return result.rows;
 }
 
+async function getEmployeeFestivalRepo({ empid, ulbid }) {
+    console.log("📤 Repo: Fetch Employee Festival Details", { empid, ulbid });
+
+    const sql = `
+    SELECT 
+      a.num_festival_id AS FESTID,
+      a.var_festival_name AS FESTNAME,
+      NVL(b.var_festadv_amount, '') AS AMOUNT,
+      b.dat_festadv_fromdt AS FROMDATE,
+      b.dat_festadv_todt AS TODATE,
+      CASE 
+        WHEN b.num_festadv_id IS NOT NULL 
+        THEN 1 
+        ELSE 0 
+      END AS ISCHECKED
+    FROM aopr_Festival_mas a
+    LEFT JOIN aopr_festadv_det b
+      ON b.num_festadv_ulbid = :ulbid
+      AND b.num_festadv_festid = a.num_festival_id
+      AND b.num_festadv_empid = :empid
+    ORDER BY a.var_festival_name
+  `;
+
+    const binds = { empid, ulbid };
+    const result = await executeQuery(sql, binds);
+
+    if (!result.success) {
+        throw new Error(result.error);
+    }
+    return result.rows;
+}
+
 async function getSalaryEarningRepo({ empid, ulbid }) {
     console.log("📤 Repo: Fetch Salary Earnings", { empid, ulbid });
 
@@ -722,6 +754,7 @@ async function getEmployeeImagesRepo({ empid, corpid }) {
 
 module.exports = {
     getEmployeeBankRepo,
+    getEmployeeFestivalRepo,
     getSalaryEarningRepo,
     getSalaryDeductionRepo,
     getGradeListRepo,

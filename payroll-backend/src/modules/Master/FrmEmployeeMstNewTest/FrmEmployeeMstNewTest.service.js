@@ -10,6 +10,16 @@ async function getEmployeeBankService(payload) {
   };
 }
 
+async function getEmployeeFestivalService(payload) {
+  console.log("📥 Service: Fetch Employee Festival Details", payload);
+  const data = await repo.getEmployeeFestivalRepo(payload);
+  return {
+    success: true,
+    count: data.length,
+    data,
+  };
+}
+
 async function getSalaryEarningService(payload) {
   console.log("📥 Service: Fetch Salary Earnings", payload);
   const data = await repo.getSalaryEarningRepo(payload);
@@ -197,6 +207,7 @@ async function getEmployeeImagesService(payload) {
 
 module.exports = {
   getEmployeeBankService,
+  getEmployeeFestivalService,
   getSalaryEarningService,
   getSalaryDeductionService,
   getGradeListService,
