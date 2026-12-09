@@ -218,14 +218,6 @@ export default function FrmAttendanceEntryUpdate() {
     return;
   }
 
-  if (showSubDepartment && !values.subDepartment) {
-    await Swal.fire({
-      icon: "warning",
-      text: "Please select Sub Department.",
-    });
-    return;
-  }
-
   if (showBillNo && !values.billNo) {
     await Swal.fire({
       icon: "warning",
@@ -517,14 +509,20 @@ export default function FrmAttendanceEntryUpdate() {
                         </SelectTrigger>
 
                         <SelectContent>
-                          {subDepartmentList.map((item) => (
-                            <SelectItem
-                              key={item.NUM_DEPTSUB_ID}
-                              value={String(item.NUM_DEPTSUB_ID)}
-                            >
-                              {item.VAR_DEPTSUB_SDEPTNAMEE}
-                            </SelectItem>
-                          ))}
+                          {subDepartmentList
+                            .filter(
+                              (item) =>
+                                item?.NUM_DEPTSUB_ID != null &&
+                                String(item.NUM_DEPTSUB_ID).trim() !== ""
+                            )
+                            .map((item) => (
+                              <SelectItem
+                                key={item.NUM_DEPTSUB_ID}
+                                value={String(item.NUM_DEPTSUB_ID)}
+                              >
+                                {item.VAR_DEPTSUB_SDEPTNAMEE}
+                              </SelectItem>
+                            ))}
                         </SelectContent>
                       </Select>
                     </div>

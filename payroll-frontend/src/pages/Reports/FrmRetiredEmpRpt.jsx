@@ -87,10 +87,12 @@ const FrmRetiredEmpRpt = () => {
       );
 
       const apiData = res.data?.data?.data || res.data?.data || [];
-      const formatted = apiData.map((item) => ({
-        label: item.DEPTNAME,
-        value: String(item.DEPTID),
-      }));
+      const formatted = apiData
+        .filter((item) => item?.DEPTID != null && String(item.DEPTID).trim() !== "")
+        .map((item) => ({
+          label: item.DEPTNAME,
+          value: String(item.DEPTID),
+        }));
       setDepartmentOptions([{ value: "-1", label: "-- ALL --" }, ...formatted]);
     } catch (err) {
       console.error("Error fetching departments:", err);
@@ -109,10 +111,12 @@ const FrmRetiredEmpRpt = () => {
       );
 
       const apiData = res.data?.data?.data || res.data?.data || [];
-      const formatted = apiData.map((item) => ({
-        label: item.ZONENAME,
-        value: String(item.ZONEID),
-      }));
+      const formatted = apiData
+        .filter((item) => item?.ZONEID != null && String(item.ZONEID).trim() !== "")
+        .map((item) => ({
+          label: item.ZONENAME,
+          value: String(item.ZONEID),
+        }));
       setZoneOptions(formatted);
     } catch (err) {
       console.error("Error fetching zones:", err);
@@ -139,10 +143,12 @@ const FrmRetiredEmpRpt = () => {
       Swal.close();
 
       const apiData = res.data?.data?.data || res.data?.data || [];
-      const formatted = apiData.map((item) => ({
-        label: item.VAR_DEPTSUB_SDEPTNAMEE,
-        value: String(item.NUM_DEPTSUB_ID),
-      }));
+      const formatted = apiData
+        .filter((item) => item?.NUM_DEPTSUB_ID != null && String(item.NUM_DEPTSUB_ID).trim() !== "")
+        .map((item) => ({
+          label: item.VAR_DEPTSUB_SDEPTNAMEE,
+          value: String(item.NUM_DEPTSUB_ID),
+        }));
       setSubDepartmentOptions(formatted);
     } catch (err) {
       Swal.close();
@@ -184,13 +190,13 @@ const FrmRetiredEmpRpt = () => {
 
   const handleDepartmentChange = async (deptId, setFieldValue) => {
     setFieldValue("department", deptId);
-    setFieldValue("subDepartment", "0");
-    setFieldValue("billNo", "0");
+    setFieldValue("subDepartment", "");
+    setFieldValue("billNo", "");
 
     if (showSubDept && deptId && deptId !== "-1") {
       await getSubDepartments(deptId);
     } else {
-      setSubDepartmentOptions([{ value: "0", label: "-- Select Option --" }]);
+      setSubDepartmentOptions([]);
     }
 
     if (showBillNo) {
@@ -200,9 +206,9 @@ const FrmRetiredEmpRpt = () => {
 
   const handleSubDepartmentChange = async (subDeptId, values, setFieldValue) => {
     setFieldValue("subDepartment", subDeptId);
-    setFieldValue("billNo", "0");
+    setFieldValue("billNo", "");
     if (showBillNo) {
-      await getBillNos(values.department, subDeptId);
+      await getBillNos(values.department, subDeptId || "0");
     }
   };
 
@@ -367,48 +373,6 @@ const FrmRetiredEmpRpt = () => {
         year: selectedYear,
       };
 
-      Swal.fire({
-        text: "Fetching Data...",
-        allowOutsideClick: false,
-        didOpen: () => Swal.showLoading(),
-      });
-
-      // const dataEndpoint = `${BASE_URL}/api/FrmRetiredEmpRpt/retired-employee-list`;
-      // //console.log("Calling endpoint:", dataEndpoint);
-
-      // const dataRes = await axios.post(dataEndpoint, payload, {
-      //   headers: { Authorization: `Bearer ${user?.token}` },
-      // });
-
-      // //console.log("Data Response:", dataRes.data);
-
-      // const isSuccess = dataRes.data?.ok === true || dataRes.data?.success === true;
-
-      // if (!isSuccess) {
-      //   Swal.close();
-      //   Swal.fire({
-      //     text: dataRes.data?.message || "Failed to fetch data",
-      //     confirmButtonColor: "#083c76"
-      //   });
-      //   setIsLoading(false);
-      //   return;
-      // }
-
-      // const reportData = dataRes.data?.data?.data || dataRes.data?.data || [];
-      // console.log("Report Data:", reportData);
-      // console.log("Report Data Count:", reportData.length);
-
-      // if (!reportData || reportData.length === 0) {
-      //   Swal.close();
-      //   Swal.fire({
-      //     text: "No records found",
-      //     // icon: "info",
-      //     confirmButtonColor: "#083c76"
-      //   });
-      //   setIsLoading(false);
-      //   return;
-      // }
-
       if (values.fileFormat === "PDF") {
         Swal.fire({
           text: "Generating PDF...",
@@ -422,7 +386,6 @@ const FrmRetiredEmpRpt = () => {
           { headers: { Authorization: `Bearer ${user?.token}` } }
         );
 
-        //console.log("PDF Response:", pdfResponse.data);
         Swal.close();
 
         if (pdfResponse.data.success) {
@@ -431,6 +394,37 @@ const FrmRetiredEmpRpt = () => {
           Swal.fire({ text: pdfResponse.data.message || "Failed to generate PDF" });
         }
       } else {
+        Swal.fire({
+          text: "Fetching Data...",
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading(),
+        });
+
+        const dataEndpoint = `${BASE_URL}/api/FrmRetiredEmpRpt/retired-employee-list`;
+        const dataRes = await axios.post(dataEndpoint, payload, {
+          headers: { Authorization: `Bearer ${user?.token}` },
+        });
+
+        const isSuccess = dataRes.data?.ok === true || dataRes.data?.success === true;
+        if (!isSuccess) {
+          Swal.close();
+          Swal.fire({
+            text: dataRes.data?.message || "Failed to fetch data",
+            confirmButtonColor: "#083c76",
+          });
+          return;
+        }
+
+        const reportData = dataRes.data?.data?.data || dataRes.data?.data || [];
+        if (!Array.isArray(reportData) || reportData.length === 0) {
+          Swal.close();
+          Swal.fire({
+            text: "No records found",
+            confirmButtonColor: "#083c76",
+          });
+          return;
+        }
+
         Swal.close();
         exportExcel(reportData);
       }
@@ -632,25 +626,39 @@ const FrmRetiredEmpRpt = () => {
                     <Label text="File Format" required />
                     <span>:</span>
                   </div>
-                  <div className="flex items-center gap-2 pt-1">
-                    <Input
-                      type="radio"
-                      name="fileFormat"
-                      value="PDF"
-                      checked={values.fileFormat === "PDF"}
-                      onChange={() => setFieldValue("fileFormat", "PDF")}
-                      className="w-4 h-4"
-                    />
-                    <Label text="PDF" className="flex items-center gap-2 cursor-pointer" />
-                    <Input
-                      type="radio"
-                      name="fileFormat"
-                      value="EXCEL"
-                      checked={values.fileFormat === "EXCEL"}
-                      onChange={() => setFieldValue("fileFormat", "EXCEL")}
-                      className="w-4 h-4"
-                    />
-                    <Label text="EXCEL" className="flex items-center gap-2 cursor-pointer" />
+                  <div className="flex items-center gap-4 pt-1">
+                    <div className="flex items-center gap-2">
+                      <Input
+                        id="fileFormat-pdf"
+                        type="radio"
+                        name="fileFormat"
+                        value="PDF"
+                        checked={values.fileFormat === "PDF"}
+                        onChange={() => setFieldValue("fileFormat", "PDF")}
+                        className="w-4 h-4 cursor-pointer"
+                      />
+                      <Label
+                        htmlFor="fileFormat-pdf"
+                        text="PDF"
+                        className="w-auto sm:w-auto cursor-pointer"
+                      />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        id="fileFormat-excel"
+                        type="radio"
+                        name="fileFormat"
+                        value="EXCEL"
+                        checked={values.fileFormat === "EXCEL"}
+                        onChange={() => setFieldValue("fileFormat", "EXCEL")}
+                        className="w-4 h-4 cursor-pointer"
+                      />
+                      <Label
+                        htmlFor="fileFormat-excel"
+                        text="EXCEL"
+                        className="w-auto sm:w-auto cursor-pointer"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>

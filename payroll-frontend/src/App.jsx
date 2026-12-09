@@ -50,6 +50,7 @@ import FrmEmployeeMstList from '@/pages/Masters/FrmEmployeeMstList';
 import FrmEmployeeMstNewTest from '@/pages/Masters/FrmEmployeeMstNewTest';
 import FrmPayScaleList from '@/pages/Masters/FrmPayScaleList';
 import FrmPayScaleMst from '@/pages/Masters/FrmPayScaleMst';
+import FrmUserConfig from '@/pages/Masters/FrmUserConfig';
 import FrmMonthClose from '@/pages/Transaction/FrmMonthClose';
 import FrmSalaryCalculation from '@/pages/Transaction/FrmSalaryCalculation';
 import FrmSalaryConsolidationBanks from '@/pages/Reports/FrmSalaryConsolidationBanks';
@@ -304,6 +305,10 @@ export const router = createBrowserRouter([
       {
         path: "Masters/FrmDesignationConfig",
         element: <FrmDesignationConfig />
+      },
+      {
+        path: "Masters/FrmUserConfig",
+        element: <FrmUserConfig />
       },
       {
         path: "Masters/FrmBankRecovery",

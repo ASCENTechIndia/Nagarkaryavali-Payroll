@@ -197,7 +197,7 @@ const FrmPayrollReport = () => {
       "Department Name": "",
       "Employee Code": "",
       "Employee Name": "TOTAL",
-      "Account No": "",
+      "Bank Account No": "",
       "Net Salary": total,
     });
 
@@ -289,12 +289,14 @@ const FrmPayrollReport = () => {
         const report = res.data?.data;
 
         if (!report?.data || report.data.length === 0) {
-            await Swal.fire({
-                text: "No Records Found",
-            });
-            return;
+          Swal.close();
+          await Swal.fire({
+            text: "No Records Found",
+          });
+          return;
         }
 
+        Swal.close();
         exportExcel(res.data.data);
       }
     } catch (err) {

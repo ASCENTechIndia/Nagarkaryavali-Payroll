@@ -14,9 +14,9 @@ async function getAttendanceEntryUpdateRepo(payload) {
         "num_salary_deptid = :deptid",
     ];
 
-    if (subdeptid) {
+    if (subdeptid && Number(subdeptid) > 0) {
         salaryConditions.push("num_employee_subdeptid = :subdeptid");
-        salaryBinds.subdeptid = subdeptid;
+        salaryBinds.subdeptid = Number(subdeptid);
     }
     if (billNo) {
         salaryConditions.push("var_deptslip_code = :billNo");
@@ -56,9 +56,9 @@ async function getAttendanceEntryUpdateRepo(payload) {
         attendanceConditions.push("ED.num_employee_paysheettype = :paysheettype");
         attendanceBinds.paysheettype = paysheettype;
     }
-    if (subdeptid) {
+    if (subdeptid && Number(subdeptid) > 0) {
         attendanceConditions.push("ED.num_employee_subdeptid = :subdeptid");
-        attendanceBinds.subdeptid = subdeptid;
+        attendanceBinds.subdeptid = Number(subdeptid);
     }
 
 
@@ -154,7 +154,7 @@ async function saveBulkAttendanceRepo(payload) {
       in_month: month,
       in_year: year,
       in_str: str,
-      in_subdepartment: subdepartment,
+      in_subdepartment: Number(subdepartment || 0),
       out_errorcode: {
         dir: oracledb.BIND_OUT,
         type: oracledb.NUMBER,

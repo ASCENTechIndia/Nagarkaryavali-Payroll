@@ -41,7 +41,7 @@ const FrmBankRecovery = () => {
   const DEFAULT_CORPORATION_ID = "870";
 
   const tableHeaders = [
-    "Sr. No", 
+    "Sr. No",
     "ID",
     "Employee Name",
     "Bank Name",
@@ -90,7 +90,7 @@ const FrmBankRecovery = () => {
         fetchYears(),
         fetchBanks()
       ]);
-      
+
       hideLoader();
     } catch (error) {
       console.error("Error loading initial data:", error);
@@ -110,9 +110,9 @@ const FrmBankRecovery = () => {
         `${BASE_URL}/api/Branchconfi/corporationlist`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      
+
       const apiData = res.data?.data?.data || res.data?.data || [];
-      
+
       if (apiData.length > 0) {
         const formatted = apiData.map((item) => ({
           label: item.DISPLAY_TEXT || item.CORPORATION_NAME || item.corporationName || item.name,
@@ -132,7 +132,7 @@ const FrmBankRecovery = () => {
         `${BASE_URL}/api/LeaveApplication/departmentlist`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      
+
       let apiData = [];
       if (res.data?.data?.data && Array.isArray(res.data.data.data)) {
         apiData = res.data.data.data;
@@ -141,7 +141,7 @@ const FrmBankRecovery = () => {
       } else if (Array.isArray(res.data)) {
         apiData = res.data;
       }
-      
+
       if (apiData.length > 0) {
         const formatted = apiData.map((item) => ({
           label: item.DISPLAY_TEXT || item.display_text || item.DEPTNAME || item.deptname || `Department ${item.ID_VALUE || item.id_value}`,
@@ -160,17 +160,17 @@ const FrmBankRecovery = () => {
       setSubDepartmentOptions([]);
       return;
     }
-    
+
     try {
       const res = await axios.post(
         `${BASE_URL}/api/FrmEmployeeMstList/subdepartment-list`,
-        { 
-          deptId: Number(departmentId), 
+        {
+          deptId: Number(departmentId),
           ulbid: Number(ulbId)
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      
+
       let apiData = [];
       if (res.data?.data?.data && Array.isArray(res.data.data.data)) {
         apiData = res.data.data.data;
@@ -179,7 +179,7 @@ const FrmBankRecovery = () => {
       } else if (Array.isArray(res.data)) {
         apiData = res.data;
       }
-      
+
       if (apiData.length > 0) {
         const formatted = apiData.map((item) => ({
           label: item.VAR_DEPTSUB_SDEPTNAMEE || item.var_deptsub_sdeptnamee || item.SUB_DEPT_NAME || item.subDeptName || `Sub Dept ${item.NUM_DEPTSUB_ID || item.num_deptsub_id}`,
@@ -199,12 +199,12 @@ const FrmBankRecovery = () => {
     try {
       const res = await axios.post(
         `${BASE_URL}/api/LeaveApplication/employeelist`,
-        { 
+        {
           ulbId: Number(ulbId)
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      
+
       let apiData = [];
       if (res.data?.data?.data && Array.isArray(res.data.data.data)) {
         apiData = res.data.data.data;
@@ -213,7 +213,7 @@ const FrmBankRecovery = () => {
       } else if (Array.isArray(res.data)) {
         apiData = res.data;
       }
-      
+
       if (apiData.length > 0) {
         const formatted = apiData.map((item) => ({
           label: item.EMPNAME || item.EmpName || `Employee ${item.NUM_EMPLOYEE_EMPID || item.num_employee_empid}`,
@@ -231,12 +231,12 @@ const FrmBankRecovery = () => {
     try {
       const res = await axios.post(
         `${BASE_URL}/api/Branchlist/banklistBnh`,
-        { 
+        {
           ulbid: Number(ulbId)
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      
+
       let apiData = [];
       if (res.data?.data?.data && Array.isArray(res.data.data.data)) {
         apiData = res.data.data.data;
@@ -245,7 +245,7 @@ const FrmBankRecovery = () => {
       } else if (Array.isArray(res.data)) {
         apiData = res.data;
       }
-      
+
       if (apiData.length > 0) {
         const formatted = apiData.map((item) => ({
           label: item.BANKNAME || item.bankname || "Unknown Bank",
@@ -264,17 +264,17 @@ const FrmBankRecovery = () => {
       setBranchOptions([]);
       return;
     }
-    
+
     try {
       const res = await axios.post(
         `${BASE_URL}/api/FrmEmployeeMstNewTest/bank-branch-list`,
-        { 
+        {
           ulbid: Number(ulbId),
           bankid: Number(bankId)
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      
+
       let apiData = [];
       if (res.data?.data?.data && Array.isArray(res.data.data.data)) {
         apiData = res.data.data.data;
@@ -283,7 +283,7 @@ const FrmBankRecovery = () => {
       } else if (Array.isArray(res.data)) {
         apiData = res.data;
       }
-      
+
       if (apiData.length > 0) {
         const formatted = apiData.map((item) => ({
           label: item.BRANCHNAME || item.branchname || item.BRANCH_NAME || item.branchName || `Branch ${item.BRANCHID || item.branchid}`,
@@ -300,11 +300,11 @@ const FrmBankRecovery = () => {
     try {
       const res = await axios.get(
         `${BASE_URL}/api/FrmBankRecovery/month-list`,
-        { 
-          headers: { Authorization: `Bearer ${token}` } 
+        {
+          headers: { Authorization: `Bearer ${token}` }
         }
       );
-      
+
       let apiData = [];
       if (res.data?.data?.data && Array.isArray(res.data.data.data)) {
         apiData = res.data.data.data;
@@ -313,7 +313,7 @@ const FrmBankRecovery = () => {
       } else if (Array.isArray(res.data)) {
         apiData = res.data;
       }
-      
+
       if (apiData.length > 0) {
         const formatted = apiData.map((item) => ({
           label: item.VAR_MONTH_NAME || item.var_month_name || item.monthName || `Month ${item.NUM_MONTH_ID || item.num_month_id}`,
@@ -335,11 +335,11 @@ const FrmBankRecovery = () => {
     try {
       const res = await axios.get(
         `${BASE_URL}/api/FrmBankRecovery/year-list`,
-        { 
-          headers: { Authorization: `Bearer ${token}` } 
+        {
+          headers: { Authorization: `Bearer ${token}` }
         }
       );
-      
+
       let apiData = [];
       if (res.data?.data?.data && Array.isArray(res.data.data.data)) {
         apiData = res.data.data.data;
@@ -348,7 +348,7 @@ const FrmBankRecovery = () => {
       } else if (Array.isArray(res.data)) {
         apiData = res.data;
       }
-      
+
       if (apiData.length > 0) {
         const formatted = apiData.map((item) => ({
           label: String(item.VAR_YEAR || item.var_year || item.year || ''),
@@ -375,7 +375,7 @@ const FrmBankRecovery = () => {
     try {
       setIsLoadingList(true);
       setCurrentPage(1);
-      
+
       const response = await axios.post(
         `${BASE_URL}/api/FrmBankRecovery/bank-recovery-list`,
         {
@@ -398,7 +398,7 @@ const FrmBankRecovery = () => {
 
       const formattedData = data.map((item, index) => {
         const amount = item.NUM_BANKRECOVER_AMOUNT || 0;
-        
+
         return {
           sno: index + 1,
           NUM_BANKRECOVER_ID: item.NUM_BANKRECOVER_ID || '-',
@@ -406,7 +406,7 @@ const FrmBankRecovery = () => {
           BANK_NAME: item.BANK_NAME || item.VAR_BANKMST_BANKNAME || '-',
           BRANCH_NAME: item.BRANCH_NAME || item.VAR_BRANCHMST_BRANCHNAME || '-',
           NUM_BANKRECOVER_AMOUNT: `₹${Number(amount).toLocaleString('en-IN')}`,
-          ISWORKING: item.ISWORKING || item.VAR_BANKRECOVER_ISWORKING||'No',
+          ISWORKING: item.ISWORKING || item.VAR_BANKRECOVER_ISWORKING || 'No',
           FROMMONTH: item.FROMMONTH || '-',
           TOMONTH: item.TOMONTH || '-',
           FROMYEAR: item.FROMYEAR || '-',
@@ -415,7 +415,7 @@ const FrmBankRecovery = () => {
       });
 
       setRecoveryList(formattedData);
-      
+
       if (formattedData.length === 0) {
         Swal.fire({
           title: 'No Records Found',
@@ -439,7 +439,7 @@ const FrmBankRecovery = () => {
   };
 
   const initialValues = {
-    corporation: DEFAULT_CORPORATION_ID,
+    corporation: "",
     department: "",
     subDepartment: "",
     employee: "",
@@ -565,18 +565,18 @@ const FrmBankRecovery = () => {
       );
 
       if (res.data?.ok === false && res.data?.error) {
-        if (res.data.error.includes("Inserted Successfully") || 
-            res.data.error.includes("Successfully") ||
-            res.data.error.includes("success") ||
-            res.data.error.includes("saved")) {
-          
+        if (res.data.error.includes("Inserted Successfully") ||
+          res.data.error.includes("Successfully") ||
+          res.data.error.includes("success") ||
+          res.data.error.includes("saved")) {
+
           Swal.fire({
             title: 'Success',
             text: res.data.error,
             icon: 'success',
             confirmButtonText: 'OK'
           });
-          
+
           if (values.employee) {
             fetchBankRecoveryList(values.employee);
           }
@@ -590,7 +590,7 @@ const FrmBankRecovery = () => {
           icon: 'success',
           confirmButtonText: 'OK'
         });
-        
+
         if (values.employee) {
           fetchBankRecoveryList(values.employee);
         }
@@ -635,7 +635,7 @@ const FrmBankRecovery = () => {
 
                 <CardContent className="p-6">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                    
+
                     <div className="space-y-2">
                       <Label className="font-semibold whitespace-nowrap">
                         Corporation Name
