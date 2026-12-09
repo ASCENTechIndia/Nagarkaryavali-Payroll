@@ -53,6 +53,8 @@ const FrmRetiredEmpRpt = () => {
   }, [ulbId]);
 
   useEffect(() => {
+    if (!ulbId || !user?.token) return;
+
     const loadInitialData = async () => {
       try {
         Swal.fire({
@@ -61,20 +63,18 @@ const FrmRetiredEmpRpt = () => {
           didOpen: () => Swal.showLoading(),
         });
 
-        await Promise.all([
-          getDepartments(),
-          getZones()
-        ]);
-
-        Swal.close();
+        await Promise.all([getDepartments(), getZones()]);
       } catch (error) {
-        Swal.close();
         console.error("Error loading initial data:", error);
         Swal.fire({ text: "Error loading data" });
+      } finally {
+        Swal.close();
       }
     };
+
     loadInitialData();
-  }, []);
+  }, [ulbId, user?.token]);
+
 
   const getDepartments = async () => {
     try {
@@ -124,38 +124,91 @@ const FrmRetiredEmpRpt = () => {
     }
   };
 
-  const getSubDepartments = async (deptId) => {
+  // const getSubDepartments = async (deptId) => {
+  //   try {
+  //     if (!ulbId) return;
+
+  //     Swal.fire({
+  //       text: "Loading Sub Departments...",
+  //       allowOutsideClick: false,
+  //       didOpen: () => Swal.showLoading(),
+  //     });
+
+  //     const res = await axios.post(
+  //       `${BASE_URL}/api/FrmEmployeeMstList/subdepartment-list`,
+  //       { ulbid: Number(ulbId), deptId: deptId },
+  //       { headers: { Authorization: `Bearer ${user?.token}` } }
+  //     );
+
+  //     Swal.close();
+
+  //     const apiData = res.data?.data?.data || res.data?.data || [];
+  //     const formatted = apiData
+  //       .filter((item) => item?.NUM_DEPTSUB_ID != null && String(item.NUM_DEPTSUB_ID).trim() !== "")
+  //       .map((item) => ({
+  //         label: item.VAR_DEPTSUB_SDEPTNAMEE,
+  //         value: String(item.NUM_DEPTSUB_ID),
+  //       }));
+  //     setSubDepartmentOptions(formatted);
+  //   } catch (err) {
+  //     Swal.close();
+  //     console.error("Error fetching sub-departments:", err);
+  //     Swal.fire({ text: "Error loading sub departments" });
+  //   }
+  // };
+
+   const getSubDepartments = async (deptId) => {
     try {
       if (!ulbId) return;
 
       Swal.fire({
         text: "Loading Sub Departments...",
         allowOutsideClick: false,
+        showConfirmButton: false,
         didOpen: () => Swal.showLoading(),
       });
 
-      const res = await axios.post(
-        `${BASE_URL}/api/FrmEmployeeMstList/subdepartment-list`,
-        { ulbid: Number(ulbId), deptId: deptId },
-        { headers: { Authorization: `Bearer ${user?.token}` } }
-      );
+      const payload = {
+        ulbid: Number(ulbId),
+        deptId: Number(deptId),
+      };
+
+      console.log("Sub Department Request:", payload);
+
+      const res = await axios.post(`${BASE_URL}/api/FrmEmployeeMstList/subdepartment-list`, payload, {
+        headers: {
+          Authorization: `Bearer ${user?.token}`,
+        },
+      });
+
+      console.log("Sub Department API Response:", res.data);
+
+      const apiData = res.data?.data?.data;
+
+      const formatted = Array.isArray(apiData)
+        ? apiData.map((item) => ({
+            label: item.VAR_DEPTSUB_SDEPTNAMEE,
+            value: String(item.NUM_DEPTSUB_ID),
+          }))
+        : [];
+
+      console.log("Formatted Sub Departments:", formatted);
+
+      setSubDepartmentOptions(formatted);
 
       Swal.close();
-
-      const apiData = res.data?.data?.data || res.data?.data || [];
-      const formatted = apiData
-        .filter((item) => item?.NUM_DEPTSUB_ID != null && String(item.NUM_DEPTSUB_ID).trim() !== "")
-        .map((item) => ({
-          label: item.VAR_DEPTSUB_SDEPTNAMEE,
-          value: String(item.NUM_DEPTSUB_ID),
-        }));
-      setSubDepartmentOptions(formatted);
     } catch (err) {
       Swal.close();
+
       console.error("Error fetching sub-departments:", err);
-      Swal.fire({ text: "Error loading sub departments" });
+      setSubDepartmentOptions([]);
+
+      Swal.fire({
+        text: err.response?.data?.message || "Error loading sub departments",
+      });
     }
   };
+
 
   const getBillNos = async (deptId, subDeptId) => {
     try {
@@ -188,22 +241,38 @@ const FrmRetiredEmpRpt = () => {
     }
   };
 
-  const handleDepartmentChange = async (deptId, setFieldValue) => {
+  // const handleDepartmentChange = async (deptId, setFieldValue) => {
+  //   setFieldValue("department", deptId);
+  //   setFieldValue("subDepartment", "");
+  //   setFieldValue("billNo", "");
+
+  //   if (showSubDept && deptId && deptId !== "-1") {
+  //     await getSubDepartments(deptId);
+  //   } else {
+  //     setSubDepartmentOptions([]);
+  //   }
+
+  //   if (showBillNo) {
+  //     await getBillNos(deptId, "0");
+  //   }
+  // };
+const handleDepartmentChange = async (deptId, setFieldValue) => {
     setFieldValue("department", deptId);
-    setFieldValue("subDepartment", "");
-    setFieldValue("billNo", "");
+    setFieldValue("subDepartment", "0");
+    setFieldValue("billNo", "0");
+
+    setSubDepartmentOptions([]);
+    setBillNoOptions([]);
 
     if (showSubDept && deptId && deptId !== "-1") {
       await getSubDepartments(deptId);
-    } else {
-      setSubDepartmentOptions([]);
     }
 
-    if (showBillNo) {
+    if (showBillNo && deptId && deptId !== "-1") {
       await getBillNos(deptId, "0");
     }
   };
-
+  
   const handleSubDepartmentChange = async (subDeptId, values, setFieldValue) => {
     setFieldValue("subDepartment", subDeptId);
     setFieldValue("billNo", "");
@@ -584,7 +653,9 @@ const FrmRetiredEmpRpt = () => {
                       <SelectTrigger className="w-full">
                         <SelectValue placeholder="-- Select Option --" />
                       </SelectTrigger>
-                      <SelectContent>
+                       <SelectContent>
+                        <SelectItem value="0">-- Select Option --</SelectItem>
+
                         {subDepartmentOptions.map((option) => (
                           <SelectItem key={option.value} value={option.value}>
                             {option.label}

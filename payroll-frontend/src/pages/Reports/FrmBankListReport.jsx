@@ -142,33 +142,58 @@ const FrmBankListReport = () => {
     }
   };
 
+  // const getSubDepartmentList = async (deptid) => {
+  //   try {
+  //     const res = await axios.post(
+  //       `${BASE_URL}/api/FrmIncreamentPramotionMst/sub-department-list`,
+  //       { deptid },
+  //       { headers: { Authorization: `Bearer ${token}` } },
+  //     );
+
+  //     const result = res.data?.data ?? res.data;
+
+  //     const rows = Array.isArray(result)
+  //       ? result
+  //       : Array.isArray(result?.data)
+  //         ? result.data
+  //         : Array.isArray(result?.rows)
+  //           ? result.rows
+  //           : [];
+
+  //     setSubDepartmentList(rows);
+  //   } catch (error) {
+  //     setSubDepartmentList([]);
+  //     await Swal.fire({
+  //       text:
+  //         error?.response?.data?.message ||
+  //         error?.response?.data?.error ||
+  //         error?.message ||
+  //         "Unable to load Sub Department list.",
+  //     });
+  //   }
+  // };
+
   const getSubDepartmentList = async (deptid) => {
     try {
       const res = await axios.post(
         `${BASE_URL}/api/FrmIncreamentPramotionMst/sub-department-list`,
-        { deptid },
-        { headers: { Authorization: `Bearer ${token}` } },
+        { deptid: Number(deptid) },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
       );
 
-      const result = res.data?.data ?? res.data;
+      console.log("Sub Department API Response:", res.data);
 
-      const rows = Array.isArray(result)
-        ? result
-        : Array.isArray(result?.data)
-          ? result.data
-          : Array.isArray(result?.rows)
-            ? result.rows
-            : [];
+      const rows = res.data?.data?.data || [];
 
       setSubDepartmentList(rows);
     } catch (error) {
+      console.error("Sub Department API Error:", error);
       setSubDepartmentList([]);
-      await Swal.fire({
-        text:
-          error?.response?.data?.message ||
-          error?.response?.data?.error ||
-          error?.message ||
-          "Unable to load Sub Department list.",
+
+      Swal.fire({
+        text: error?.response?.data?.message || error?.response?.data?.error || error?.message || "Unable to load Sub Department list.",
       });
     }
   };
@@ -276,11 +301,8 @@ const FrmBankListReport = () => {
         (b) => String(b.BANKID ?? b.BANK_ID) === bankId,
       );
 
-      const selectedSubDept = subDepartmentList.find(
-        (s) =>
-          String(s.SUBDEPTID ?? s.SUBDEPT_ID ?? s.SUB_DEPT_ID) ===
-          subDepartmentId,
-      );
+      const selectedSubDept = subDepartmentList.find((s) => String(s.NUM_DEPTSUB_ID) === subDepartmentId);
+  
 
       const payload = {
         ulbId: Number(ulbId),
@@ -299,11 +321,7 @@ const FrmBankListReport = () => {
         bankName: selectedBank
           ? (selectedBank.BANKNAME ?? selectedBank.BANK_NAME)
           : null,
-        subDeptName: selectedSubDept
-          ? (selectedSubDept.SUBDEPTNAME ??
-            selectedSubDept.SUB_DEPT_NAME ??
-            selectedSubDept.SUBDEPARTMENT)
-          : null,
+          subDeptName: selectedSubDept ? selectedSubDept.VAR_DEPTSUB_SDEPTNAMEE : null,
       };
 console.log("payload:", payload)
       const response = await axios.post(
@@ -381,11 +399,7 @@ console.log("payload:", payload)
         (b) => String(b.BANKID ?? b.BANK_ID) === bankId,
       );
 
-      const selectedSubDept = subDepartmentList.find(
-        (s) =>
-          String(s.SUBDEPTID ?? s.SUBDEPT_ID ?? s.SUB_DEPT_ID) ===
-          subDepartmentId,
-      );
+     const selectedSubDept = subDepartmentList.find((s) => String(s.NUM_DEPTSUB_ID) === subDepartmentId);
 
       const payload = {
         ulbId: Number(ulbId),
@@ -404,12 +418,9 @@ console.log("payload:", payload)
         bankName: selectedBank
           ? (selectedBank.BANKNAME ?? selectedBank.BANK_NAME)
           : null,
-        subDeptName: selectedSubDept
-          ? (selectedSubDept.SUBDEPTNAME ??
-            selectedSubDept.SUB_DEPT_NAME ??
-            selectedSubDept.SUBDEPARTMENT)
-          : null,
-      };
+         subDeptName: selectedSubDept ? selectedSubDept.VAR_DEPTSUB_SDEPTNAMEE : null,
+        };
+    
 
       const response = await axios.post(
         `${BASE_URL}/api/FrmBankListReport/get-bank-list-report-data`,
@@ -647,22 +658,14 @@ console.log("payload:", payload)
                   <SelectTrigger className="w-full h-9">
                     <SelectValue placeholder="-- ALL --" />
                   </SelectTrigger>
-                  <SelectContent showDefaultOption={false}>
+                   <SelectContent showDefaultOption={false}>
                     <SelectItem value="-1">-- ALL --</SelectItem>
-                    {subDepartmentList.map((item, index) => {
-                      const id =
-                        item.SUBDEPTID ?? item.SUBDEPT_ID ?? item.SUB_DEPT_ID;
 
-                      if (id == null) return null;
-
-                      return (
-                        <SelectItem key={id ?? index} value={String(id)}>
-                          {item.SUBDEPTNAME ??
-                            item.SUB_DEPT_NAME ??
-                            item.SUBDEPARTMENT}
-                        </SelectItem>
-                      );
-                    })}
+                    {subDepartmentList.map((item) => (
+                      <SelectItem key={item.NUM_DEPTSUB_ID} value={String(item.NUM_DEPTSUB_ID)}>
+                        {item.VAR_DEPTSUB_SDEPTNAMEE}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

@@ -5,6 +5,7 @@ const controller = require("./FrmEmployeeMstNewTest.controller");
 const upload = require("../../../middlewares/upload.middleware");
 
 router.post( "/employee-bank-list", auth(), controller.getEmployeeBank);
+router.post( "/employee-festival-list", auth(), controller.getEmployeeFestival);
 router.post( "/salary-earning-list", auth(), controller.getSalaryEarning);
 router.post( "/salary-deduction-list", auth(), controller.getSalaryDeduction);
 router.get( "/grade-list", auth(), controller.getGradeList);

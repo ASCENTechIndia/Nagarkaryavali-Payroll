@@ -6,19 +6,32 @@ const service = require("./FrmEmployeeMstNewTest.service");
 exports.getEmployeeBank = asyncHandler(async (req, res) => {
     console.log("📥 Request Body:", req.body);
     const { empid, ulbid } = req.body;
-    if (!empid) {
-        throw new AppError("empid is required", 400);
-    }
     if (!ulbid) {
         throw new AppError("ulbid is required", 400);
     }
-    const payload = { empid, ulbid, };
+    const payload = { empid: empid || 0, ulbid };
 
     const data = await service.getEmployeeBankService(payload);
     return ok(
         res,
         data,
         "Employee bank details fetched successfully"
+    );
+});
+
+exports.getEmployeeFestival = asyncHandler(async (req, res) => {
+    console.log("📥 Request Body:", req.body);
+    const { empid, ulbid } = req.body;
+    if (!ulbid) {
+        throw new AppError("ulbid is required", 400);
+    }
+    const payload = { empid: empid || 0, ulbid };
+
+    const data = await service.getEmployeeFestivalService(payload);
+    return ok(
+        res,
+        data,
+        "Employee festival advance details fetched successfully"
     );
 });
 

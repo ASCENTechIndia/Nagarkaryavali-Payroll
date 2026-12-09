@@ -62,6 +62,8 @@ const FrmEmployeeMstNewTest = () => {
   
   const [licRecords, setLicRecords] = useState([]);
   const [bankRecords, setBankRecords] = useState([]);
+  const [bankGridRecords, setBankGridRecords] = useState([]);
+  const [festivalAdvanceRecords, setFestivalAdvanceRecords] = useState([]);
   const [earningList, setEarningList] = useState([]);
   const [deductionList, setDeductionList] = useState([]);
   
@@ -146,6 +148,8 @@ const FrmEmployeeMstNewTest = () => {
     empType: "NEW",
     dhulaiBhatta: false,
     billNo: "",
+    schemePayMatrix: "",
+    hsgRent: "",
   }), []);
 
   const fetchDropdownData = async () => {
@@ -318,6 +322,7 @@ const FrmEmployeeMstNewTest = () => {
         await fetchEarningData(empId, ulbId);
         await fetchDeductionData(empId, ulbId);
         await fetchBankGridData(empId, ulbId);
+        await fetchFestivalGridData(empId, ulbId);
       }
     } catch (error) {
       console.error("Error fetching employee data:", error);
@@ -368,19 +373,42 @@ const FrmEmployeeMstNewTest = () => {
   const fetchBankGridData = async (empId, ulbId) => {
     try {
       const response = await axios.post(`${BASE_URL}/api/FrmEmployeeMstNewTest/employee-bank-list`,
-        { empid: empId, ulbid: ulbId },
+        { empid: empId || 0, ulbid: ulbId },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       if (response.data?.data?.data) {
         const formattedBankGrid = response.data.data.data.map(item => ({
           BANKID: item.BANKID,
           BANKNAME: item.BANKNAME,
-          AMOUNT: item.AMOUNT,
+          AMOUNT: item.AMOUNT?.toString() ?? "0",
           ISCHECKED: item.ISCHECKED === 1
         }));
+        setBankGridRecords(formattedBankGrid);
       }
     } catch (error) {
       console.error("Error fetching bank grid data:", error);
+    }
+  };
+
+  const fetchFestivalGridData = async (empId, ulbId) => {
+    try {
+      const response = await axios.post(`${BASE_URL}/api/FrmEmployeeMstNewTest/employee-festival-list`,
+        { empid: empId || 0, ulbid: ulbId },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (response.data?.data?.data) {
+        const formattedFestivalGrid = response.data.data.data.map(item => ({
+          FESTID: item.FESTID,
+          FESTNAME: item.FESTNAME,
+          AMOUNT: item.AMOUNT?.toString() ?? "",
+          FROMDATE: item.FROMDATE ? new Date(item.FROMDATE) : null,
+          TODATE: item.TODATE ? new Date(item.TODATE) : null,
+          ISCHECKED: item.ISCHECKED === 1
+        }));
+        setFestivalAdvanceRecords(formattedFestivalGrid);
+      }
+    } catch (error) {
+      console.error("Error fetching festival grid data:", error);
     }
   };
 
@@ -388,23 +416,56 @@ const FrmEmployeeMstNewTest = () => {
 
   };
 
-  const fetchSubDepartments = async (deptId) => {
+  // const fetchSubDepartments = async (deptId) => {
+  //   try {
+  //     const res = await axios.post(`${BASE_URL}/api/FrmEmployeeMstList/subdepartment-list`,
+  //       { ulbid: ulbId, deptId: deptId },
+  //       { headers: { Authorization: `Bearer ${token}` } }
+  //     );
+  //     if (res.data?.data?.data) {
+  //       const formattedSubDepts = res.data.data.data.map(item => ({
+  //         value: item.NUM_DEPTSUB_ID?.toString(),
+  //         label: item.VAR_DEPTSUB_SDEPTNAMEE
+  //       }));
+  //       setSubDeptList(formattedSubDepts);
+  //     }
+  //   } catch (error) {
+  //     console.error("Error fetching sub departments:", error);
+  //   }
+  // };
+
+ const fetchSubDepartments = async (deptId) => {
     try {
-      const res = await axios.post(`${BASE_URL}/api/FrmEmployeeMstList/subdepartment-list`,
-        { ulbid: ulbId, deptId: deptId },
-        { headers: { Authorization: `Bearer ${token}` } }
+      const res = await axios.post(
+        `${BASE_URL}/api/FrmEmployeeMstList/subdepartment-list`,
+        {
+          ulbid: ulbId,
+          deptId: Number(deptId),
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
       );
-      if (res.data?.data?.data) {
-        const formattedSubDepts = res.data.data.data.map(item => ({
-          value: item.NUM_DEPTSUB_ID?.toString(),
-          label: item.VAR_DEPTSUB_SDEPTNAMEE
-        }));
-        setSubDeptList(formattedSubDepts);
-      }
+
+      const apiData = res.data?.data?.data || [];
+
+      const formattedSubDepts = Array.isArray(apiData)
+        ? apiData.map((item) => ({
+            value: String(item.NUM_DEPTSUB_ID),
+            label: item.VAR_DEPTSUB_SDEPTNAMEE,
+          }))
+        : [];
+
+      setSubDeptList(formattedSubDepts);
+      return formattedSubDepts;
     } catch (error) {
       console.error("Error fetching sub departments:", error);
+      setSubDeptList([]);
+      return [];
     }
   };
+
+
 
   const fetchBranches = async (bankId) => {
     try {
@@ -745,6 +806,27 @@ const FrmEmployeeMstNewTest = () => {
 
     const empEarDudStr =
       [...earningString, ...deductionString].join("$");
+
+    const bankStr = bankGridRecords
+      .filter(record => record.ISCHECKED)
+      .map(record => `${record.BANKID}#${record.AMOUNT || 0}`)
+      .join("$");
+
+    const hasCheckedFestival = festivalAdvanceRecords.some(r => r.ISCHECKED);
+    const festivalAdvanceIdsStr =
+      Number(ulbId) === 930 && festivalAdvanceRecords.length > 0 && (hasCheckedFestival || mode === 2)
+        ? festivalAdvanceRecords
+            .map(record =>
+              [
+                record.FESTID,
+                record.AMOUNT || 0,
+                record.FROMDATE ? formatDateForProcedure(record.FROMDATE) : "",
+                record.TODATE ? formatDateForProcedure(record.TODATE) : "",
+                record.ISCHECKED ? "Y" : "N",
+              ].join("$")
+            )
+            .join("#")
+        : null;
     
     
     const payload = {
@@ -807,6 +889,7 @@ const FrmEmployeeMstNewTest = () => {
       cast: officeValues.caste ? parseInt(officeValues.caste) : 0,
       subcast: officeValues.subCaste,
       festivalAdvanceId: officeValues.festivalAdvance ? parseInt(officeValues.festivalAdvance) : 0,
+      festivalAdvanceIds: festivalAdvanceIdsStr || null,
       // str: formattedLicRecords.length === 0 ? null : JSON.stringify(formattedLicRecords),
       str: licString || null,
       subdeptId: officeValues.subDepartment ? parseInt(officeValues.subDepartment) : 0,
@@ -816,12 +899,12 @@ const FrmEmployeeMstNewTest = () => {
       jobchart: personalValues.jobChart,
       jobtableno: personalValues.jobTableNo,
       oldempno: personalValues.oldEmpNo,
-      hsgRent: 0,
+      hsgRent: officeValues.hsgRent ? parseInt(officeValues.hsgRent) : 0,
       bankRec: 0,
       karyavibhag: officeValues.karyaratVibhag ? parseInt(officeValues.karyaratVibhag) : 0,
       empappno: officeValues.appointmentNo,
       washallow: officeValues.dhulaiBhatta ? "Y" : "N",
-      bankstr: null,
+      bankstr: bankStr || null,
       disabldesc: personalValues.disabilityDesc,
       disablperc: personalValues.disabilityPerc,
       altmobno: personalValues.altMobNo ? parseInt(personalValues.altMobNo) : null,
@@ -834,7 +917,8 @@ const FrmEmployeeMstNewTest = () => {
       religion: officeValues.religion ? parseInt(officeValues.religion) : null,
       castcat: officeValues.casteCat ? parseInt(officeValues.casteCat) : null,
       karyazone: officeValues.karyaratZone ? parseInt(officeValues.karyaratZone) : 0,
-      bankstramc: formattedBankRecords.length === 0 ? null : JSON.stringify(formattedBankRecords)
+      bankstramc: formattedBankRecords.length === 0 ? null : JSON.stringify(formattedBankRecords),
+      schememetr: officeValues.schemePayMatrix ? parseInt(officeValues.schemePayMatrix) : null,
     };
     
     console.log("Formatted Payload:", payload);
@@ -981,6 +1065,7 @@ const FrmEmployeeMstNewTest = () => {
             cast: officeValues.caste ? parseInt(officeValues.caste) : 0,
             subcast: officeValues.subCaste,
             festivalAdvanceId: officeValues.festivalAdvance ? parseInt(officeValues.festivalAdvance) : 0,
+            festivalAdvanceIds: null,
             str: null,  // No need to send LIC records for delete
             subdeptId: officeValues.subDepartment ? parseInt(officeValues.subDepartment) : 0,
             deductionType: officeValues.deductionType,
@@ -989,7 +1074,7 @@ const FrmEmployeeMstNewTest = () => {
             jobchart: personalValues.jobChart,
             jobtableno: personalValues.jobTableNo,
             oldempno: personalValues.oldEmpNo,
-            hsgRent: 0,
+            hsgRent: officeValues.hsgRent ? parseInt(officeValues.hsgRent) : 0,
             bankRec: 0,
             karyavibhag: officeValues.karyaratVibhag ? parseInt(officeValues.karyaratVibhag) : 0,
             empappno: officeValues.appointmentNo,
@@ -1008,6 +1093,7 @@ const FrmEmployeeMstNewTest = () => {
             castcat: officeValues.casteCat ? parseInt(officeValues.casteCat) : null,
             karyazone: officeValues.karyaratZone ? parseInt(officeValues.karyaratZone) : 0,
             bankstramc: null,
+            schememetr: officeValues.schemePayMatrix ? parseInt(officeValues.schemePayMatrix) : null,
           };
           
           const response = await axios.post(`${BASE_URL}/api/FrmEmployeeMstNewTest/save-employee`, deletePayload, {
@@ -1049,6 +1135,8 @@ const FrmEmployeeMstNewTest = () => {
     if (mode === 2 && empId) {
       fetchEmployeeData();
     } else {
+      fetchBankGridData(0, ulbId);
+      fetchFestivalGridData(0, ulbId);
       setEarningList([]);
       setDeductionList([]);
       setPageLoading(false);
@@ -1161,6 +1249,10 @@ const FrmEmployeeMstNewTest = () => {
                           setLicRecords={setLicRecords}
                           bankRecords={bankRecords}
                           setBankRecords={setBankRecords}
+                          bankGridRecords={bankGridRecords}
+                          setBankGridRecords={setBankGridRecords}
+                          festivalAdvanceRecords={festivalAdvanceRecords}
+                          setFestivalAdvanceRecords={setFestivalAdvanceRecords}
                         />
                       </TabsContent>
 

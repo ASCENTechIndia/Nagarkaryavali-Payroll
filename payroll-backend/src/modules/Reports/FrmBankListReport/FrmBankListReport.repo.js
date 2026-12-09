@@ -5,7 +5,6 @@ async function getDepartmentListRepo({ ulbid }) {
         SELECT deptname, deptid
         FROM vw_deptconfig
         WHERE ulbid = :ulbid
-        ORDER BY deptname
     `;
   const result = await executeQuery(sql, { ulbid });
   if (!result.success) throw new Error(result.error);

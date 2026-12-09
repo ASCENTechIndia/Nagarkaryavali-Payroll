@@ -21,7 +21,9 @@ const OfficeDetailsTab = ({
   festivalAdvanceList, recruitmentTypeList,
   karyaratVibhagList, karyaratZoneList,
   fetchSubDepartments, fetchBranches, fetchCastes, fetchSubCastes,
-  licRecords, setLicRecords, bankRecords, setBankRecords
+  licRecords, setLicRecords, bankRecords, setBankRecords,
+  bankGridRecords = [], setBankGridRecords,
+  festivalAdvanceRecords = [], setFestivalAdvanceRecords
 }) => {
   
   const isInitialDataSet = useRef(false);
@@ -31,12 +33,14 @@ const OfficeDetailsTab = ({
   )
   console.log("Type:", typeof ulbId);
 
-  const isMarathi = ulbId === 870 || ulbId === 751;
-  const isAMC = ulbId === 770 || ulbId === 1750 || ulbId === 930;
-  const isJalgaon = ulbId === 2;
-  const isSMKC = ulbId ===  870 || ulbId === 751 || ulbId === 1690;
-  const showKaryaratFields = ulbId === 2;
-  const showDhulaiBhatta = ulbId === 2;
+  const numUlbId = Number(ulbId);
+  const isMarathi = numUlbId === 870 || numUlbId === 751;
+  const isAMC = numUlbId === 770 || numUlbId === 1750 || numUlbId === 930;
+  const isJCMC = numUlbId === 930;
+  const isJalgaon = numUlbId === 2;
+  const isSMKC = numUlbId === 870 || numUlbId === 751 || numUlbId === 1690;
+  const showKaryaratFields = numUlbId === 2;
+  const showDhulaiBhatta = numUlbId === 2;
   const showBankGrid = isAMC;
   const showBankInstallment = isJalgaon;
 
@@ -133,6 +137,8 @@ const OfficeDetailsTab = ({
         setFieldValue("empType", employeeData.VAR_EMPLOYEE_EMPSTATUS || "NEW");
         setFieldValue("dhulaiBhatta", employeeData.VAR_EMPLOYEE_WASHALLOW === "Y");
         setFieldValue("billNo", employeeData.VAR_DEPTSLIP_CODE || "");
+        setFieldValue("schemePayMatrix", employeeData.NUM_EMPLOYEE_SCHEMEMATRICS ? employeeData.NUM_EMPLOYEE_SCHEMEMATRICS.toString() : "");
+        setFieldValue("hsgRent", employeeData.NUM_EMPLOYEE_HSGRENT ? employeeData.NUM_EMPLOYEE_HSGRENT.toString() : "");
       }
     };
     
@@ -330,6 +336,85 @@ const OfficeDetailsTab = ({
         Remove
       </Button>
     )
+  }));
+
+  const handleBankGridChange = (bankId, field, value) => {
+    if (!setBankGridRecords) return;
+    setBankGridRecords(prev =>
+      prev.map(item =>
+        item.BANKID === bankId ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  const handleFestivalGridChange = (festId, field, value) => {
+    if (!setFestivalAdvanceRecords) return;
+    setFestivalAdvanceRecords(prev =>
+      prev.map(item =>
+        item.FESTID === festId ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  const hsgRentOptions = [
+    { value: "1", label: "124 Room" },
+    { value: "2", label: "बंगला भाडे" },
+    { value: "3", label: "गेंदालाल मिल" },
+    { value: "4", label: "नर्स क्वार्टर" },
+    { value: "5", label: "गुरुनानक नगर" },
+    { value: "6", label: "MIDC" },
+  ];
+
+  const transformedBankGridData = bankGridRecords.map(record => ({
+    select: (
+      <div className="flex justify-center">
+        <Checkbox
+          checked={!!record.ISCHECKED}
+          onCheckedChange={(checked) => handleBankGridChange(record.BANKID, "ISCHECKED", !!checked)}
+        />
+      </div>
+    ),
+    bankName: <span className="text-sm">{record.BANKNAME}</span>,
+    amount: (
+      <Input
+        value={record.AMOUNT}
+        onChange={(e) => handleBankGridChange(record.BANKID, "AMOUNT", e.target.value.replace(/[^0-9.]/g, ""))}
+        className="h-8 w-full"
+      />
+    ),
+  }));
+
+  const transformedFestivalGridData = festivalAdvanceRecords.map(record => ({
+    select: (
+      <div className="flex justify-center">
+        <Checkbox
+          checked={!!record.ISCHECKED}
+          onCheckedChange={(checked) => handleFestivalGridChange(record.FESTID, "ISCHECKED", !!checked)}
+        />
+      </div>
+    ),
+    festivalName: <span className="text-sm">{record.FESTNAME}</span>,
+    amount: (
+      <Input
+        value={record.AMOUNT}
+        onChange={(e) => handleFestivalGridChange(record.FESTID, "AMOUNT", e.target.value.replace(/[^0-9.]/g, ""))}
+        className="h-8 w-full min-w-[90px]"
+      />
+    ),
+    fromDate: (
+      <DatePicker
+        value={record.FROMDATE}
+        onChange={(date) => handleFestivalGridChange(record.FESTID, "FROMDATE", date)}
+        className="w-full h-8 min-w-[130px]"
+      />
+    ),
+    toDate: (
+      <DatePicker
+        value={record.TODATE}
+        onChange={(date) => handleFestivalGridChange(record.FESTID, "TODATE", date)}
+        className="w-full h-8 min-w-[130px]"
+      />
+    ),
   }));
 
   return (
@@ -718,12 +803,23 @@ const OfficeDetailsTab = ({
             <Label text={isMarathi ? "विभाग" : "Department"} />
             <span>:</span>
           </div>
-          <Select 
+          {/* <Select 
             value={values.department} 
             onValueChange={(val) => {
               setFieldValue("department", val);
               setFieldValue("subDepartment", "");
               fetchSubDepartments(val);
+            }}
+          > */}
+          <Select
+            value={values.department}
+            onValueChange={async (val) => {
+              setFieldValue("department", val);
+              setFieldValue("subDepartment", "");
+
+              if (val) {
+                await fetchSubDepartments(val);
+              }
             }}
           >
             <SelectTrigger className="!w-full h-9 overflow-hidden">
@@ -753,6 +849,25 @@ const OfficeDetailsTab = ({
             </SelectContent>
           </Select>
         </div> */}
+
+         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+          <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
+            <Label text={isMarathi ? "उपविभाग" : "Sub Department"} />
+            <span>:</span>
+          </div>
+          <Select value={values.subDepartment} onValueChange={(val) => setFieldValue("subDepartment", val)}>
+            <SelectTrigger className="w-full h-9">
+              <SelectValue placeholder="Select Sub Department" />
+            </SelectTrigger>
+            <SelectContent>
+              {subDeptList.map((item) => (
+                <SelectItem key={item.value} value={String(item.value)}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
           <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
@@ -1028,22 +1143,24 @@ const OfficeDetailsTab = ({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-          <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
-            <Label text={isMarathi ? "सण आगाऊ" : "Festival Advance"} />
-            <span>:</span>
+        {!isJCMC && (
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+            <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
+              <Label text={isMarathi ? "सण आगाऊ" : "Festival Advance"} />
+              <span>:</span>
+            </div>
+            <Select value={values.festivalAdvance} onValueChange={(val) => setFieldValue("festivalAdvance", val)}>
+              <SelectTrigger className="w-full h-9">
+                <SelectValue placeholder="Select Festival Advance" />
+              </SelectTrigger>
+              <SelectContent>
+                {festivalAdvanceList.map(fest => (
+                  <SelectItem key={fest.value} value={fest.value}>{fest.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-          <Select value={values.festivalAdvance} onValueChange={(val) => setFieldValue("festivalAdvance", val)}>
-            <SelectTrigger className="w-full h-9">
-              <SelectValue placeholder="Select Festival Advance" />
-            </SelectTrigger>
-            <SelectContent>
-              {festivalAdvanceList.map(fest => (
-                <SelectItem key={fest.value} value={fest.value}>{fest.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        )}
         
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
           <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
@@ -1110,7 +1227,7 @@ const OfficeDetailsTab = ({
           </div>
         )}
         
-        {/* <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
           <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
             <Label text="Bill No." />
             <span>:</span>
@@ -1120,8 +1237,88 @@ const OfficeDetailsTab = ({
             onChange={(e) => setFieldValue("billNo", e.target.value)}
             className="w-full h-9"
           />
-        </div> */}
+        </div>
+
+        {isAMC && (
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+            <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
+              <Label text="सु.आ.प्र.योजना पे मॅट्रीक्स" />
+              <span>:</span>
+            </div>
+            <Select value={values.schemePayMatrix} onValueChange={(val) => setFieldValue("schemePayMatrix", val)}>
+              <SelectTrigger className="w-full h-9">
+                <SelectValue placeholder="-- Select Option --" />
+              </SelectTrigger>
+              <SelectContent>
+                {payScaleList.map(scale => (
+                  <SelectItem key={scale.value} value={scale.value}>{scale.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
+
+      {isAMC && (
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+          <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
+            <Label text="Hsg_Rent" />
+            <span>:</span>
+          </div>
+          <div className="flex flex-wrap gap-4 items-center">
+            {hsgRentOptions.map(option => (
+              <label key={option.value} className="flex items-center gap-2 cursor-pointer">
+                <Input
+                  type="radio"
+                  name="hsgRent"
+                  value={option.value}
+                  checked={values.hsgRent === option.value}
+                  onChange={(e) => setFieldValue("hsgRent", e.target.value)}
+                  className="h-4 w-4"
+                />
+                <span className="text-sm font-normal">{option.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {(showBankGrid || isJCMC) && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+          {showBankGrid && (
+            <div className="overflow-x-auto border rounded-md">
+              <ShadCNTable
+                headers={["Select", "Bank Name", "Amount"]}
+                data={transformedBankGridData}
+                keyMapping={{
+                  "Select": "select",
+                  "Bank Name": "bankName",
+                  "Amount": "amount",
+                }}
+                pagination={false}
+              />
+            </div>
+          )}
+
+          {isJCMC && (
+            <div className="overflow-x-auto border rounded-md">
+              <ShadCNTable
+                headers={["Select", "Festival Advance Name", "Amount", "From Date", "To Date"]}
+                data={transformedFestivalGridData}
+                keyMapping={{
+                  "Select": "select",
+                  "Festival Advance Name": "festivalName",
+                  "Amount": "amount",
+                  "From Date": "fromDate",
+                  "To Date": "toDate",
+                }}
+                pagination={false}
+                className="min-w-[600px]"
+              />
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="space-y-2 pt-4 border-t">
         <div className="flex justify-between items-center"> 

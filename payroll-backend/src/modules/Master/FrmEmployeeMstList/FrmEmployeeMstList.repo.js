@@ -55,8 +55,7 @@ async function getDepartmentListRepo({ ulbid }) {
       deptname,
       deptid
     FROM vw_deptconfig
-    WHERE ulbid = :ulbid
-    ORDER BY deptname
+    WHERE ulbid = :ulbid   
   `;
 
   const binds = { ulbid };
