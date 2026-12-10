@@ -662,7 +662,7 @@ const handleDepartmentChange = async (deptId, setFieldValue) => {
                           </SelectItem>
                         ))}
                       </SelectContent>
-                    </Select>
+                    </Select>  
                   </div>
                 )}
 

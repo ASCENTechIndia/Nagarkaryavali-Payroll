@@ -392,7 +392,7 @@ async function getBankListReportRepo({
     const ulbID = Number(ulbid);
     const binds = { ulbid: ulbID, lastDate };
 
-   query = `
+    let query = `
     SELECT
         num_employee_empid AS empid,
         var_employee_engname AS empname,
@@ -466,10 +466,10 @@ async function getBankListReportRepo({
 
     if (ulbID === 930 || ulbID === 1750) {
         query += `
-            INNER JOIN Aopr_Userbill_Config
+            LEFT JOIN Aopr_Userbill_Config
                 ON num_userbill_ulbid = num_deptslip_ulbid
                AND num_userbill_userid = :userId
-               AND num_userbill_billno = var_deptslip_code
+               AND TRIM(num_userbill_billno) = TRIM(var_deptslip_code)
         `;
         binds.userId = userId;
     }
@@ -499,6 +499,15 @@ async function getBankListReportRepo({
               TO_DATE(:lastDate, 'DD-MON-YYYY', 'NLS_DATE_LANGUAGE=English')
           AND UPPER(TRIM(var_employee_engname)) NOT LIKE '%RIKT%'
     `;
+
+    if (ulbID === 930 || ulbID === 1750) {
+        query += `
+            AND (
+                TRIM(var_deptslip_code) IS NULL
+                OR num_userbill_billno IS NOT NULL
+            )
+        `;
+    }
 
     if (deptId != null && String(deptId).trim() !== "-1") {
         query += ` AND num_employee_deptid = :deptId`;

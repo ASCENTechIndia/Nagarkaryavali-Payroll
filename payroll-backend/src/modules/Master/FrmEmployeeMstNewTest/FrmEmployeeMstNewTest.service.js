@@ -1,4 +1,5 @@
 const repo = require("./FrmEmployeeMstNewTest.repo");
+const { AppError } = require("../../../libs/errors");
 
 async function getEmployeeBankService(payload) {
   console.log("📥 Service: Fetch Employee Bank Details", payload);
@@ -176,7 +177,21 @@ async function getSubCasteListService(payload) {
 async function saveEmployeeService(payload) {
   console.log("📥 Service: Save Employee", payload);
 
-  const result = await repo.saveEmployeeRepo(payload);
+  const isDeleteMode = Number(payload?.mode) === 3;
+  const trimmedBillNo =
+    payload?.billno === null || payload?.billno === undefined
+      ? ""
+      : String(payload.billno).trim();
+
+  if (!isDeleteMode && !trimmedBillNo) {
+    throw new AppError("Bill No. is required", 400);
+  }
+
+  const normalizedPayload = isDeleteMode
+    ? payload
+    : { ...payload, billno: trimmedBillNo };
+
+  const result = await repo.saveEmployeeRepo(normalizedPayload);
   console.log("reult",result)
   return {
     success: result?.out_ErrorCode === -100,
