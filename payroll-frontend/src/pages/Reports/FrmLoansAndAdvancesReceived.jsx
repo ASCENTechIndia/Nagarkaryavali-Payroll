@@ -31,7 +31,7 @@ const FrmLoansAndAdvancesReceived = () => {
   const BASE_URL = import.meta.env.VITE_BASE_URL;
 
   const isSpecialUlb = () => {
-    return ulbId === "770" || ulbId === "1750";
+    return ulbId === "770" || ulbId === "1750" || ulbId ==="930";
   };
   
   const formatDateToDDMMYYYY = (date) => {
