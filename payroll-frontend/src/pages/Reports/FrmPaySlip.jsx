@@ -24,6 +24,7 @@ const initialValues = {
   Month: "",
   zone: "",
   department: "",
+  billNo: "",
   category: "",
   employeeId: "",
 };
@@ -40,6 +41,7 @@ const FrmPaySlip = () => {
 
   const [zoneOptions, setZoneOptions] = useState([]);
   const [departmentOptions, setDepartmentOptions] = useState([]);
+  const [billNoOptions, setBillNoOptions] = useState([]);
   const [categoryOptions, setCategoryOptions] = useState([]);
   const [yearOptions, setYearOptions] = useState([]);
   const [monthOptions, setMonthOptions] = useState([]);
@@ -143,6 +145,36 @@ const FrmPaySlip = () => {
     }
   };
 
+  const fetchBillNos = async (deptId = "", subDeptId = "") => {
+    try {
+      if (!ulbId) return;
+      const res = await axios.post(
+        `${BASE_URL}/api/FrmPayslip/billno-list`,
+        {
+          ulbId: Number(ulbId),
+          deptId: deptId || "",
+          subDeptId: subDeptId || "",
+          userId: userId || "",
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const apiData = res.data?.data?.data || res.data?.data || [];
+      setBillNoOptions(
+        apiData.filter(
+          (item) => item?.BILLCODE != null && String(item.BILLCODE).trim() !== ""
+        )
+      );
+    } catch (error) {
+      console.error("Bill No API Error:", error);
+      setBillNoOptions([]);
+    }
+  };
+
   const fetchEmployeeDetails = async (empId) => {
     try {
       if (!empId) {
@@ -176,7 +208,7 @@ const FrmPaySlip = () => {
 
 
   useEffect(() => {
-    if (!token) return;
+    if (!token || !ulbId) return;
 
     const loadDropdowns = async () => {
       Swal.fire({
@@ -189,6 +221,7 @@ const FrmPaySlip = () => {
         await Promise.allSettled([
           fetchZones(),
           fetchDepartments(),
+          fetchBillNos(),
           fetchCategories(),
           fetchYears(),
           fetchMonths(),
@@ -201,7 +234,7 @@ const FrmPaySlip = () => {
     };
 
     loadDropdowns();
-  }, [token]);
+  }, [token, ulbId, userId]);
 
   const handleSubmit = async (values) => {
     try {
@@ -227,6 +260,7 @@ const FrmPaySlip = () => {
         oldEmpNo: "",
         deptId: Number(values.department) || "",
         subDept: "",
+        billNo: values.billNo ? String(values.billNo).trim() : "",
         categoryId: Number(values.category) || "",
         zoneId: Number(values.zone),
         month: Number(values.Month),
@@ -417,9 +451,11 @@ const FrmPaySlip = () => {
 
                       <Select
                         value={values.department}
-                        onValueChange={(value) =>
-                          setFieldValue("department", value)
-                        }
+                        onValueChange={(value) => {
+                          setFieldValue("department", value);
+                          setFieldValue("billNo", "");
+                          fetchBillNos(value);
+                        }}
                       >
                         <SelectTrigger className="w-full h-9 overflow-hidden">
                           <SelectValue placeholder="-- Select Option --" />
@@ -433,6 +469,38 @@ const FrmPaySlip = () => {
                               value={item.DEPTID.toString()}
                             >
                               {item.DEPTNAME}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                      <div className="sm:w-44 shrink-0 flex justify-start sm:justify-between items-center">
+                        <Label
+                          text="Bill No."
+                          className="text-[15px] font-semibold text-black"
+                        />
+                        <span>:</span>
+                      </div>
+
+                      <Select
+                        value={values.billNo}
+                        onValueChange={(value) =>
+                          setFieldValue("billNo", value)
+                        }
+                      >
+                        <SelectTrigger className="w-full h-9 overflow-hidden">
+                          <SelectValue placeholder="-- Select Option --" />
+                        </SelectTrigger>
+
+                        <SelectContent>
+                          {billNoOptions.map((item) => (
+                            <SelectItem
+                              key={item.BILLCODE}
+                              value={String(item.BILLCODE)}
+                            >
+                              {item.BILLNO ?? item.BILLCODE}
                             </SelectItem>
                           ))}
                         </SelectContent>

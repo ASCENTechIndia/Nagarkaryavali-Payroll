@@ -55,6 +55,7 @@ export const officeDetailsValidationSchema = (isMarathi = false, ulbId = null) =
     basicSalary: z.string().min(1, isMarathi ? "मूळ वेतन आवश्यक आहे" : "Basic salary is required"),
     gradePay: z.string().min(1, isMarathi ? "ग्रेड वेतन आवश्यक आहे" : "Grade pay is required"),
     category: z.string().min(1, isMarathi ? "कर्मचारी प्रकार निवडा" : "Select category"),
+    billNo: z.string().trim().min(1, isMarathi ? "बिल क्र. आवश्यक आहे" : "Bill No. is required"),
   };
 
   if (ulbId === "751" || ulbId === "870") {

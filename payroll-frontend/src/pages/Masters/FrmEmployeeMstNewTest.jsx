@@ -697,6 +697,7 @@ const FrmEmployeeMstNewTest = () => {
             gradePay: "ग्रेड वेतन",
             category: "कर्मचारी प्रकार",
             empStatus: "कर्मचारी स्थिती",
+            billNo: "बिल क्र.",
           };
           if (fieldLabels[firstError.path[0]]) {
             errorMessage = errorMessage.replace(firstError.path[0], fieldLabels[firstError.path[0]]);
@@ -712,6 +713,7 @@ const FrmEmployeeMstNewTest = () => {
             gradePay: "Grade Pay",
             category: "Category",
             empStatus: "Employee Status",
+            billNo: "Bill No.",
           };
           if (fieldLabels[firstError.path[0]]) {
             errorMessage = errorMessage.replace(firstError.path[0], fieldLabels[firstError.path[0]]);
@@ -905,7 +907,7 @@ const FrmEmployeeMstNewTest = () => {
       str: licString || null,
       subdeptId: officeValues.subDepartment ? parseInt(officeValues.subDepartment) : 0,
       deductionType: officeValues.deductionType,
-      billno: officeValues.billNo,
+      billno: String(officeValues.billNo || "").trim(),
       emptype: officeValues.empType,
       jobchart: personalValues.jobChart,
       jobtableno: personalValues.jobTableNo,

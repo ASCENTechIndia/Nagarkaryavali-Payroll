@@ -1233,7 +1233,7 @@ const OfficeDetailsTab = ({
         
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
           <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
-            <Label text="Bill No." />
+            <Label text="Bill No." required />
             <span>:</span>
           </div>
           <Input

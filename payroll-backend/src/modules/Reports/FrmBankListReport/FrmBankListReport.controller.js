@@ -18,7 +18,13 @@ exports.getBankList = asyncHandler(async (req, res) => {
 });
 
 exports.getBankListReport = asyncHandler(async (req, res) => {
-    const { ulbid, ulbId, month, year, deptId, departmentId, bankId, subdeptId } = req.body;
+    const { ulbid, ulbId, month, year, deptId, departmentId, bankId, subdeptId, billNo, employeeType } = req.body;
+    const reportUserId =
+        req.user?.userId ??
+        req.user?.userid ??
+        req.user?.id ??
+        req.user?.sub ??
+        "";
     const data = await service.getBankListReportService({
         ulbid:    ulbid || ulbId,
         month,
@@ -26,6 +32,9 @@ exports.getBankListReport = asyncHandler(async (req, res) => {
         deptId:   deptId || departmentId,
         bankId,
         subdeptId,
+        billNo: billNo ?? "-1",
+        empType: employeeType ?? "NEW",
+        userId: reportUserId,
     });
     return ok(res, data, "Bank List report fetched successfully");
 });

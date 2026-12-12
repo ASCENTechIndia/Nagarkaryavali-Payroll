@@ -7,6 +7,16 @@ const getEmployeeDetails = async (data) => {
   return await repo.getEmployeeDetails(data);
 };
 
+const getBillNoListService = async ({ ulbId, deptId, subDeptId, zoneId, userId }) => {
+  const result = await repo.getBillNoListRepo({ ulbId, deptId, subDeptId, zoneId, userId });
+  const rows = result?.rows || [];
+  return {
+    success: true,
+    count: rows.length,
+    data: rows,
+  };
+};
+
 
 //=====================================
 // Pay Slip Report
@@ -26,5 +36,6 @@ const getPaySlipService = async (payload) => {
 
 module.exports = {
   getEmployeeDetails,
+  getBillNoListService,
   getPaySlipService
 };

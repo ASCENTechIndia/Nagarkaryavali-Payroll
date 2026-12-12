@@ -434,7 +434,7 @@ const getAMCPaySlip = async ({ ulbId, empId, oldEmpNo, deptId, subDept, category
   return result.rows;
 };
 
-const getPaySlipData = async ({ ulbId, empId, deptId, subDept, categoryId, zoneId, month, year }) => {
+const getPaySlipData = async ({ ulbId, empId, deptId, subDept, categoryId, zoneId, billNo, month, year }) => {
   //----------------------------------------------------
   // Last Date
   //----------------------------------------------------
@@ -515,6 +515,11 @@ const getPaySlipData = async ({ ulbId, empId, deptId, subDept, categoryId, zoneI
   if (zoneId && zoneId !== "0") {
     query += ` AND NUM_SALARY_ZONE = :zoneId`;
     binds.zoneId = zoneId;
+  }
+
+  if (billNo != null && String(billNo).trim() !== "" && String(billNo) !== "0" && String(billNo) !== "-1") {
+    query += ` AND TRIM(billcode) = :billNo`;
+    binds.billNo = String(billNo).trim();
   }
 
   query += ` ORDER BY num_salary_empid, orderno`;
@@ -877,8 +882,59 @@ const getPaySlip = async (filters) => {
   };
 };
 
+const getBillNoListRepo = async ({ ulbId, deptId, subDeptId, userId }) => {
+  const ulbNum = Number(ulbId);
+  const binds = { ulbId: ulbNum };
+  let innerWhere = `WHERE 1 = 1 AND num_employee_ulbid = :ulbId`;
+
+  if (deptId != null && String(deptId).trim() !== "" && String(deptId) !== "0" && String(deptId) !== "-1") {
+    innerWhere += ` AND num_employee_deptid = :deptId`;
+    binds.deptId = Number(deptId);
+  }
+
+  if (subDeptId != null && String(subDeptId).trim() !== "" && String(subDeptId) !== "0" && String(subDeptId) !== "-1") {
+    innerWhere += ` AND num_employee_subdeptid = :subDeptId`;
+    binds.subDeptId = Number(subDeptId);
+  }
+
+  let userBillJoin = "";
+  const trimmedUserId = userId == null ? "" : String(userId).trim();
+  if ([770, 930, 1750].includes(ulbNum) && trimmedUserId !== "") {
+    userBillJoin = `
+      INNER JOIN Aopr_Userbill_Config
+        ON num_userbill_ulbid = num_deptslip_ulbid
+       AND num_userbill_userid = :userId
+       AND TRIM(num_userbill_billno) = TRIM(var_deptslip_code)
+    `;
+    binds.userId = trimmedUserId;
+  }
+
+  const query = `
+    SELECT DISTINCT
+      TRIM(TO_CHAR(var_deptslip_code)) AS BILLCODE,
+      TRIM(var_deptslip_code) AS BILLNO
+    FROM aopr_deptslip_mas
+    INNER JOIN (
+      SELECT DISTINCT
+        num_employee_empid,
+        num_employee_ulbid
+      FROM aopr_employee_def
+      ${innerWhere}
+    ) e
+      ON e.num_employee_empid = num_deptslip_empid
+     AND e.num_employee_ulbid = num_deptslip_ulbid
+    ${userBillJoin}
+    WHERE num_deptslip_ulbid = :ulbId
+      AND TRIM(var_deptslip_code) IS NOT NULL
+    ORDER BY BILLCODE
+  `;
+
+  return await executeQuery(query, binds);
+};
+
 module.exports = {
   getEmployeeDetails,
+  getBillNoListRepo,
   getAMCPaySlip,
   getPaySlipData,
   buildFinalPaySlip,

@@ -27,6 +27,33 @@ const getEmployeeDetails = asyncHandler(async (req, res) => {
   });
 });
 
+// ===============================
+// Get Bill No List
+// ===============================
+const getBillNoList = asyncHandler(async (req, res) => {
+  const ulbId = req.body?.ulbId ?? req.body?.ulbid;
+  if (!ulbId) {
+    return fail(res, "ulbId is required", 400);
+  }
+
+  const userId =
+    req.user?.userId ??
+    req.user?.userid ??
+    req.body?.userId ??
+    req.body?.userid ??
+    "";
+
+  const data = await service.getBillNoListService({
+    ulbId,
+    deptId: req.body?.deptId ?? req.body?.departmentId,
+    subDeptId: req.body?.subDeptId ?? req.body?.subdeptId ?? req.body?.subDept,
+    zoneId: req.body?.zoneId,
+    userId,
+  });
+
+  return ok(res, data, "Bill list fetched successfully.");
+});
+
 //======================================================
 // Generate Pay Slip PDF
 //======================================================
@@ -111,5 +138,6 @@ const generatePaySlipPDF = asyncHandler(async (req, res) => {
 
 module.exports = {
   getEmployeeDetails,
+  getBillNoList,
   generatePaySlipPDF,
 };
