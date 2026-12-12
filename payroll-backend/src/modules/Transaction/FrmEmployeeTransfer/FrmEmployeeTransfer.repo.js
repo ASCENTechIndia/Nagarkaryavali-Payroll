@@ -169,7 +169,7 @@ const searchEmployeeRepo = async (payload) => {
 
     const params = { ulbId };
 
-    if (ulbId === "770" || ulbId === "1750") {
+    if (ulbId === "770" || ulbId === "1750" || ulbId === "930") {
       query += ` AND var_deptslip_sequence = :empId`;
       params.empId = empId;
     } else if (ulbId === "1630") {

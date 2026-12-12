@@ -38,7 +38,7 @@ async function getSubDepartmentRepo({ ulbid, deptId }) {
         AND num_deptsub_ulbid = :ulbid
     `;
     
-    if (ulbid === "770" || ulbid === "1750") {
+    if (ulbid === "770" || ulbid === "1750" || ulbid ==="930") {
         sql += `
             ORDER BY TO_NUMBER(NVL(REGEXP_SUBSTR(var_deptsub_sdeptnamee, '\\(([0-9]+(\\.[0-9]+)?)\\)', 1, 1, NULL, 1), '0'))
         `;
@@ -57,7 +57,7 @@ async function getEmployeeListRepo({ ulbid, deptId, subDeptId }) {
     let sql = "";
     const binds = { ulbid };
     
-    if (ulbid === "770" || ulbid === "1750") {
+    if (ulbid === "770" || ulbid === "1750" || ulbid ==="930") {
         sql = `
             SELECT var_deptslip_sequence || ' - ' || var_employee_engname AS EmpName, 
                    TO_CHAR(num_employee_empid) AS num_employee_empid 
