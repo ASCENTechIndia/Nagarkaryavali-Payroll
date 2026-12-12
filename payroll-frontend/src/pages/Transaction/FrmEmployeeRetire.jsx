@@ -344,7 +344,7 @@ const FrmEmployeeRetire = () => {
   };
 
   const handleCancel = () => {
-    navigate("/");
+    navigate("/HomePage/FrmHomePage");
   };
 
   useEffect(() => {

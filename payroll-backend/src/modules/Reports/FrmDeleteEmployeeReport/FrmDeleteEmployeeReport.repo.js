@@ -45,7 +45,14 @@ async function getBillNoListRepo({ ulbid, deptId }) {
     return result.rows;
 }
 
-async function getDeleteEmployeeReportRepo({ ulbid, deptId, billNo, empName, slipNo }) {
+
+async function getDeleteEmployeeReportRepo({
+    ulbid,
+    deptId,
+    billNo,
+    empName,
+    slipNo
+}) {
     const binds = {};
 
     let query = `
@@ -65,19 +72,33 @@ async function getDeleteEmployeeReportRepo({ ulbid, deptId, billNo, empName, sli
         binds.ulbid = Number(ulbid);
     }
 
-    if (deptId != null && String(deptId) !== "" && String(deptId) !== "0" && String(deptId) !== "-1") {
+    if (
+        deptId != null &&
+        String(deptId) !== "" &&
+        String(deptId) !== "0" &&
+        String(deptId) !== "-1"
+    ) {
         query += ` AND EMPLOYEEDEPTID = :deptId`;
         binds.deptId = Number(deptId);
     }
 
-    if (billNo != null && String(billNo).trim() !== "" && String(billNo) !== "0" && String(billNo) !== "-1") {
+    if (
+        billNo != null &&
+        String(billNo).trim() !== "" &&
+        String(billNo) !== "0" &&
+        String(billNo) !== "-1"
+    ) {
         query += ` AND BILLNO = :billNo`;
         binds.billNo = String(billNo).trim();
     }
 
+    // Employee Name: Partial + English + Marathi
     if (empName != null && String(empName).trim() !== "") {
-        query += ` AND EMPLOYEENAME = :empName`;
-        binds.empName = String(empName).trim();
+        query += `
+            AND UPPER(EMPLOYEENAME) LIKE UPPER(:empName)
+        `;
+
+        binds.empName = `%${String(empName).trim()}%`;
     }
 
     if (slipNo != null && String(slipNo).trim() !== "") {
@@ -87,10 +108,18 @@ async function getDeleteEmployeeReportRepo({ ulbid, deptId, billNo, empName, sli
 
     query += ` ORDER BY DELETEDT DESC, SLIPNO`;
 
+    console.log("DELETE EMPLOYEE QUERY:", query);
+    console.log("DELETE EMPLOYEE BINDS:", binds);
+
     const result = await executeQuery(query, binds);
-    if (!result.success) throw new Error(result.error);
+
+    if (!result.success) {
+        throw new Error(result.error);
+    }
+
     return result.rows;
 }
+
 
 module.exports = {
     getDepartmentListRepo,
