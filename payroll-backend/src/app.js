@@ -22,6 +22,8 @@ app.set("trust proxy", 1);
 // security & parsing
 // app.use(cors({ origin: NODE_ENV === "production" ? ["https://yourdomain.com"] : "*", credentials: true }));
 const allowedOrigins = [
+  "https://payroll.nagarkaryavalinew.com",
+  "https://nagarkaryavalinew.com",
   "https://payroll.nagarkaryavalinewuat.com",
   "https://nagarkaryavalinewuat.com",
   "http://localhost:5173"

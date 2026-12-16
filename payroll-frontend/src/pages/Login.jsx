@@ -305,6 +305,7 @@ export default Login;
 
 //   const validateTokenAndLogin = async () => {
 //     try {
+//       debugger;
 //       Swal.fire({
 //         title: "Checking Session...",
 //         allowOutsideClick: false,
@@ -334,6 +335,7 @@ export default Login;
 //     const checkSession = async () => {
 //       const ok = await validateTokenAndLogin();
 //       if (!ok) {
+//         // window.location.href = "https://nagarkaryavalinew.com/";
 //         window.location.href = "https://nagarkaryavalinewuat.com/";
 //       }
 //     };
